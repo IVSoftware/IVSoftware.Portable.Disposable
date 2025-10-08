@@ -13,7 +13,7 @@ namespace IVSoftware.Portable.Disposable.MSTest
         {
             var tcs = new TaskCompletionSource<object?>();
 
-            var thread = new Thread(async () =>
+            var thread = new Thread(() =>
             {
                 try
                 {

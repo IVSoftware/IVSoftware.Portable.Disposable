@@ -16,7 +16,6 @@ namespace IVSoftware.Portable.Disposable.MSTest
         [TestMethod]
         public void Test_EventSubscription()
         {
-
             int clickEventCount = 0;
             void localOnClick(object? sender, EventArgs e)
             {
