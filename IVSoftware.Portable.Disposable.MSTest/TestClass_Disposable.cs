@@ -6,7 +6,7 @@ using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using static IVSoftware.Portable.Disposable.DHostEventHandlerClass;
-using static System.Windows.Forms.AxHost;
+using Application = System.Windows.Forms.Application;
 
 namespace IVSoftware.Portable.Disposable.MSTest
 {
@@ -14,42 +14,75 @@ namespace IVSoftware.Portable.Disposable.MSTest
     public sealed class TestClass_Disposable
     {
         [TestMethod]
-        public void Test_EventSubscription()
+        public async Task Test_EventSubscription()
         {
-            int clickEventCount = 0;
-            void localOnClick(object? sender, EventArgs e)
-            {
-                // Respond to event for this session only
-                clickEventCount++;
-            }
+            STAMethod dlgt = () => test_EventSubscription();
+            await dlgt.RunInSTAThreadAsync();
 
-            System.Windows.Forms.Button btn = new();
-            using (var token =
-                DHostEventHandler.GetToken<EventHandler>(
-                    _ => btn.Click += _,
-                    _ => btn.Click -= _,
-                    localOnClick)) 
+            async Task test_EventSubscription()
             {
-                // For example:
-                for (int i = 1; i <= 5; i++)
+                int clickEventCount = 0;
+                void localOnClick(object? sender, EventArgs e)
                 {
-                    btn.PerformClick();
-                    Assert.AreEqual(
-                        i,
-                        clickEventCount,
-                        $"Expecting event count increment because of successful subscription");
-                }                
-            }
+                    // Respond to event for this session only
+                    lock (_criticalSecion)
+                    {
+                        clickEventCount++;
+                    }
+                }
 
-            for (int i = 1; i <= 5; i++)
-            {
-                btn.PerformClick();
+                System.Windows.Forms.Button btn = new();
+                // Force a handle so that we can BeginInvoke.
+                _ = btn.Handle;
+                using (var token =
+                    DHostEventHandler.GetToken<EventHandler>(
+                        _ => btn.Click += _,
+                        _ => btn.Click -= _,
+                        localOnClick))
+                {
+                    // For example:
+                    for (int i = 1; i <= 5; i++)
+                    {
+                        btn.Invoke(()=> btn.PerformClick());
+                        Assert.AreEqual(
+                            i,
+                            clickEventCount,
+                            $"Expecting event count increment because of successful subscription");
+                    }
+                }
                 Assert.AreEqual(
                     5,
                     clickEventCount,
-                    $"Expecting event count to stay the same because of successful unsubscription");
+                    $"Expecting event count to stand at 5");
+
+                // What is going on with the STS threading where we
+                // get 6 instead of five (but only when running all tests together). 
+                // It's not a 'parallel' problem either! Workers is set to 1.
+
+                await Task.Delay(TimeSpan.FromSeconds(1));
+                // The delay at 1, or 2, or 5 seconds doesn't fix it.
+
+                Application.DoEvents();
+                // Insuring that events in transot are flushed does not help.
+
+                for (int i = 1; i <= 5; i++)
+                {
+                    btn.Invoke(() => btn.PerformClick());
+                    Assert.AreEqual(
+                        5,
+                        clickEventCount,
+                        // THIS is where we see 6 instead of 5.
+                        $"Expecting event count to stay the same because of successful unsubscription");
+                }
+
+                // These problems make this an alpha release, even
+                // though the problem is problably not the IP itself
+                // but rather the choice to use a real button in an MS
+                // test. And the idea of that was to make things clearer...
+                await Task.CompletedTask;
             }
         }
+        private static object _criticalSecion = new();
 
 
         [TestMethod]
