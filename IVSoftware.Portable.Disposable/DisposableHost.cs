@@ -219,6 +219,10 @@ namespace IVSoftware.Portable.Disposable
 
         public string Name { get; }
         public int Count { get; }
+        public override string ToString() =>
+            string.IsNullOrWhiteSpace(Name)
+            ? $"Count = {Count}"
+            : $"Name = {Name} Count = {Count}";
     }
     public class TokenDisposedEventArgs : EventArgs
     {

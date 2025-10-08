@@ -19,10 +19,40 @@ ___
 
 ## Quick Start
 
-Browsing the library will reveal multiple use patterns, but most are syntactic sugar for a straightforward concept. First - and we've used this a lot in-house - a singleton factory-stype pattern is a clean way to set up the events that you want in an encapsulated manner.
+Browsing the library will reveal multiple use patterns, but most are syntactic sugar for a straightforward concept. 
+
+First - and we've used this a lot in-house - a singleton factory-style pattern is a clean way to set up the events that you want in an encapsulated manner.
+
+Second - for *test purposes only* - we're going to borrow the `OnAwaited` static notifier from the`IVSoftware.Portable.Threading` NuGet package in order to count events in the test that follows.
+
+```
+public static DisposableHost DHostFactoryDemo
+{
+    get
+    {
+        if (_dhost is null)
+        {
+            _dhost = new DisposableHost();
+            _dhost.BeginUsing += (sender, e) =>
+            {
+                _dhost.OnAwaited(caller: nameof(DisposableHost.BeginUsing));
+            };
+            _dhost.CountChanged += (sender, e) =>
+            {
+                _dhost.OnAwaited(caller: nameof(DisposableHost.CountChanged));
+            };
+            _dhost.FinalDispose += (sender, e) =>
+            {
+                _dhost.OnAwaited(caller: nameof(DisposableHost.FinalDispose));
+            };
+        }
+        return _dhost;
+    }
+}
+static DisposableHost? _dhost = null;
+```
+So now we just want to set up a little routine to count the events that take place for a given asynchronous sequence.
 
 ```
 
 ```
-
-###

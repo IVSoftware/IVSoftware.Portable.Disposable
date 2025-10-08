@@ -1,6 +1,8 @@
 ﻿
 using IVSoftware.Portable.Threading;
+using IVSoftware.WinOS.MSTest.Extensions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using static IVSoftware.Portable.Disposable.DHostEventHandlerClass;
 
@@ -49,10 +51,13 @@ namespace IVSoftware.Portable.Disposable.MSTest
         }
 
         [TestMethod]
-        public async Task Test_FactoryPattern()
+        public void Test_FactoryPattern()
         {
+            string actual, expected;
+            var stopwatch = Stopwatch.StartNew();
+
             // For the test result
-            var eventCountByCaller = new Dictionary<string, int>();
+            var builder = new List<string>();
 
             // Note! This try finally is exactly the kind of
             // thing we don't really have to do anymore. But
@@ -61,6 +66,32 @@ namespace IVSoftware.Portable.Disposable.MSTest
             try
             {
                 Threading.Extensions.Awaited += localOnAwaited;
+                var tasks = new List<Task>();
+
+                // Add but don't wait - until the very end.
+                
+                // First participant: short-lived operation
+                tasks.Add(Task.Run(async () =>
+                {
+                    using var token = DHostDemo.GetToken();
+                    // Represents a quick operation
+                    await Task.Delay(TimeSpan.FromMilliseconds(200));
+                }));
+
+                Task.WaitAll(tasks.ToArray());
+                stopwatch.Stop();
+
+                actual = string.Join(Environment.NewLine, builder);
+                actual.ToClipboardExpected();
+                { }
+                expected = @" 
+00:00.0114  WAIT CURSOR BEGINS
+00:00.0144  BeginUsing
+00:00.0146  Name = DHostDemo Count = 1
+00:00.2253  Name = DHostDemo Count = 0
+00:00.2254  FinalDispose
+00:00.2254  WAIT CURSOR ENDS"
+                ;
             }
             finally
             {
@@ -72,36 +103,49 @@ namespace IVSoftware.Portable.Disposable.MSTest
             }
 
             #region L o c a l F x
-            void localOnAwaited(object? sender, AwaitedEventArgs e)
+            void localOnAwaited(object? sender, AwaitedEventArgs eWrapper)
             {
-                eventCountByCaller[e.Caller]++;
+                switch (eWrapper.Args)
+                {
+                    case BeginUsingEventArgs e:
+                        builder.Add($"{stopwatch.Elapsed.ToString(@"mm\:ss\.ffff")}  WAIT CURSOR BEGINS");
+                        builder.Add($"{stopwatch.Elapsed.ToString(@"mm\:ss\.ffff")}  {eWrapper.Caller}");
+                        break;
+                    case CountChangedEventArgs e:
+                        builder.Add($"{stopwatch.Elapsed.ToString(@"mm\:ss\.ffff")}  {e}");
+                        break;
+                    case FinalDisposeEventArgs e:
+                        builder.Add($"{stopwatch.Elapsed.ToString(@"mm\:ss\.ffff")}  {eWrapper.Caller}");
+                        builder.Add($"{stopwatch.Elapsed.ToString(@"mm\:ss\.ffff")}  WAIT CURSOR ENDS");
+                        break;
+                }
             }
             #endregion L o c a l F x
         }
 
-        public DisposableHost DHostFactoryDemo
+        public static DisposableHost DHostDemo
         {
             get
             {
                 if (_dhost is null)
                 {
-                    _dhost = new DisposableHost();
+                    _dhost = new DisposableHost(name: nameof(DHostDemo));
                     _dhost.BeginUsing += (sender, e) =>
                     {
-                        _dhost.OnAwaited(caller: nameof(DisposableHost.BeginUsing));
+                        _dhost.OnAwaited(new(args: e, caller: nameof(DisposableHost.BeginUsing)));
                     };
                     _dhost.CountChanged += (sender, e) =>
                     {
-                        _dhost.OnAwaited(caller: nameof(DisposableHost.CountChanged));
+                        _dhost.OnAwaited(new(args: e, caller: nameof(DisposableHost.CountChanged)));
                     };
                     _dhost.FinalDispose += (sender, e) =>
                     {
-                        _dhost.OnAwaited(caller: nameof(DisposableHost.FinalDispose));
+                        _dhost.OnAwaited(new(args: e, caller: nameof(DisposableHost.FinalDispose)));
                     };
                 }
                 return _dhost;
             }
         }
-        DisposableHost? _dhost = null;
+        static DisposableHost? _dhost = null;
     }
 }
