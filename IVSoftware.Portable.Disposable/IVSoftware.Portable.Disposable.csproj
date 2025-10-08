@@ -1,34 +1,57 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
+
 	<PropertyGroup>
-		<TargetFramework>netstandard2.0</TargetFramework>
-		
-		<!--Release Candidate-->
-		<BaseVersion>1.2.00</BaseVersion>
-		
-		<VersionPrefix>$(BaseVersion)</VersionPrefix>
-		<RepositoryUrl>https://github.com/IVSoftware/IVSoftware.Portable.Disposable.git</RepositoryUrl>
-		<GeneratePackageOnBuild>True</GeneratePackageOnBuild>
 		<Title>IVSoftware.Portable.Disposable</Title>
-		<Description>Flexible reference counting.</Description>
-		<RootNamespace>IVSoftware.Portable</RootNamespace>
-		<Authors>IVSoftware, Thomas C. Gregor</Authors>
+		<PackageId>IVSoftware.Portable.Disposable</PackageId>
+		<Description>Lightweight, flexible reference counting and context management for ephemeral disposable scopes. Provides event-driven notifications for BeginUsing, CountChanged, and FinalDispose with easy subclass extensibility.</Description>
+		<PackageTags>idisposable;reference-counting;portable;cross-platform;lifetime-management;events;netstandard</PackageTags>
+		<RepositoryUrl>https://github.com/IVSoftware/IVSoftware.Portable.Disposable.git</RepositoryUrl>
+		<PackageProjectUrl>https://github.com/IVSoftware/IVSoftware.Portable.Disposable.git</PackageProjectUrl>
+		<RootNamespace>IVSoftware.Portable.Disposable</RootNamespace>
+		<TargetFramework>netstandard2.0</TargetFramework>
+		<GeneratePackageOnBuild>True</GeneratePackageOnBuild>
+		<Author>Thomas C. Gregor</Author>
 		<Owner>IVSoftware LLC</Owner>
-		<Copyright>Copyright © 2023 IVSoftware LLC</Copyright>
-		<SignAssembly>True</SignAssembly>
+		<Copyright>Copyright © 2023-2025 IVSoftware LLC</Copyright>
 		<FileVersion>$(AssemblyVersion)</FileVersion>
 		<Version>$(AssemblyVersion)</Version>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
-		<PackageTags>idisposable;reference-counting;portable;net;android;ios</PackageTags>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
 		<PackageRequireLicenseAcceptance>True</PackageRequireLicenseAcceptance>
-		<AssemblyOriginatorKeyFile>231201.ivs.pfx</AssemblyOriginatorKeyFile>
+
+		<PackageReleaseNotes>
+			Stable 1.2.x line for portable reference counting.
+			- Provides deterministic cleanup through IDisposable tokens.
+			- New subclass pattern DHostEventHandlerClass simplifies event subscription management.
+			- Thread-safe reference domain via internal critical section.
+			- Backwards-compatible with prior 1.1.x packages; no breaking API changes.
+		</PackageReleaseNotes>
+
+		<AssemblyOriginatorKeyFile>D:\PFX\231201.ivs.pfx</AssemblyOriginatorKeyFile>
 		<DebugType>embedded</DebugType>
+		<BaseVersion>1.2.01</BaseVersion>
+		<VersionPrefix>$(BaseVersion)-beta</VersionPrefix>
 	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(Configuration)' == 'Release'">
+		<SignAssembly>True</SignAssembly>
+	</PropertyGroup>
+
+	<ItemGroup>
+	  <Compile Remove="README\**" />
+	  <EmbeddedResource Remove="README\**" />
+	  <None Remove="README\**" />
+	</ItemGroup>
+
 	<ItemGroup>
 		<None Include="..\README.md">
 			<Pack>True</Pack>
 			<PackagePath>\</PackagePath>
 		</None>
+	</ItemGroup>
+
+	<ItemGroup>
+	  <PackageReference Include="IVSoftware.Portable.Threading" Version="1.3.1" />
 	</ItemGroup>
 
 </Project>

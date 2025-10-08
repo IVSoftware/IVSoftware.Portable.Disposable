@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Linq;
 using System.Reflection;
@@ -61,7 +62,7 @@ namespace IVSoftware.Portable.Disposable
             }
         }
 
-        object _criticalSection = new object();
+        public object _criticalSection = new object();
         private void Push(DisposableToken token)
         {
             lock (_criticalSection)
@@ -170,10 +171,12 @@ namespace IVSoftware.Portable.Disposable
 
             public Dictionary<string, object> Properties => _owner;
 
-            public void Dispose()
+            public virtual void Dispose()
             {
                 _owner.Pop(this);
+                Disposed?.Invoke(this, new TokenDisposedEventArgs(context: _owner));
             }
+            public event EventHandler Disposed;
         }
         class DisposableTokenCollection : List<DisposableToken>{ }
 
@@ -216,5 +219,13 @@ namespace IVSoftware.Portable.Disposable
 
         public string Name { get; }
         public int Count { get; }
+    }
+    public class TokenDisposedEventArgs : EventArgs
+    {
+        public TokenDisposedEventArgs(IReadOnlyDictionary<string, object> context)
+        {
+            ContextSnapshot = context;
+        }
+        public IReadOnlyDictionary<string, object> ContextSnapshot { get; }
     }
 }
