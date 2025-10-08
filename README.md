@@ -220,4 +220,35 @@ public async Task Demo_DisposableHostBehavior()
             builder.Add($"{stopwatch.Elapsed:mm\\:ss\\.ffff}  {e}");
         }
 
-        void localOnF
+        void localOnFinalDispose(object? sender, FinalDisposeEventArgs e)
+        {
+            builder.Add($"{stopwatch.Elapsed:mm\\:ss\\.ffff}  WAIT CURSOR ENDS");
+        }
+
+        #endregion
+    }
+}
+```
+
+Typical test output:
+
+```
+00:00.0096  WAIT CURSOR BEGINS
+00:00.0131  Name = DHostDemo Count = 1
+00:00.2822  Name = DHostDemo Count = 2
+00:00.7896  Name = DHostDemo Count = 1
+00:02.0421  Name = DHostDemo Count = 0
+00:02.0425  WAIT CURSOR ENDS
+
+00:00.0141  CursorChanged -> WaitCursor
+00:00.7899  CursorChanged -> Default
+00:02.0426  DONE
+```
+
+In the output, the cursor's visible behavior aligns perfectly with the host's lifetime events:
+the wait cursor stays active until every overlapping scope completes - no flicker, no race, and no premature reset.
+
+___
+
+This is the essence of IVSoftware.Portable.Disposable:  
+make temporary shared contexts behave predictably, no matter how many hands touch them.
