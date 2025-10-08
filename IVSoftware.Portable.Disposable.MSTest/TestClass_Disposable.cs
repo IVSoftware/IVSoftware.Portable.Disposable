@@ -1,15 +1,12 @@
-﻿
-using IVSoftware.Portable.Threading;
-using IVSoftware.WinOS.MSTest.Extensions;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
+﻿using IVSoftware.WinOS.MSTest.Extensions;
 using System.Diagnostics;
-using System.Runtime.CompilerServices;
-using System.Threading.Tasks;
 using static IVSoftware.Portable.Disposable.DHostEventHandlerClass;
 using Application = System.Windows.Forms.Application;
+using Button = IVSoftware.Portable.Disposable.MSTest.Mock.Button;
 
 namespace IVSoftware.Portable.Disposable.MSTest
 {
+
     [TestClass]
     public sealed class TestClass_Disposable
     {
@@ -102,9 +99,7 @@ namespace IVSoftware.Portable.Disposable.MSTest
                     wcBuilder = new();
 
                 // Use a real WinForms control for this test
-                var controlUT = new System.Windows.Forms.Control();
-                // Force a handle so that we can BeginInvoke.
-                _ = controlUT.Handle;
+                var controlUT = new Button();
 
                 controlUT.CursorChanged += (sender, e) =>
                 {
@@ -122,14 +117,14 @@ namespace IVSoftware.Portable.Disposable.MSTest
                 {
                     try
                     {
-                        controlUT.Invoke(() => controlUT.Cursor = Cursors.WaitCursor);
+                        controlUT.Cursor = Cursors.WaitCursor;
                         await Task.Delay(TimeSpan.FromSeconds(0.25));
                         await localInnerMethod();
                         await Task.Delay(TimeSpan.FromSeconds(1.25));
                     }
                     finally
                     {
-                        controlUT.Invoke(() => controlUT.Cursor = Cursors.Default);
+                        controlUT.Cursor = Cursors.Default;
                         wcBuilder.Add(
                             $"{stopwatch.Elapsed:mm\\:ss\\.ffff}  DONE");
                     }
@@ -138,12 +133,12 @@ namespace IVSoftware.Portable.Disposable.MSTest
                 {
                     try
                     {
-                        controlUT.Invoke(() => controlUT.Cursor = Cursors.WaitCursor);
+                        controlUT.Cursor = Cursors.WaitCursor;
                         await Task.Delay(TimeSpan.FromSeconds(0.5));
                     }
                     finally
                     {
-                        controlUT.Invoke(() => controlUT.Cursor = Cursors.Default);
+                        controlUT.Cursor = Cursors.Default;
                     }
                 }
 
