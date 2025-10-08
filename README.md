@@ -252,3 +252,38 @@ ___
 
 This is the essence of IVSoftware.Portable.Disposable:  
 make temporary shared contexts behave predictably, no matter how many hands touch them.
+
+___
+
+## We've barely scratched the surface
+
+There’s a lot more going on beneath the simple token pattern you saw above.  
+The following continuations unpack the deeper mechanics and use-cases that add more value than just a smarter `using` block.
+
+### Event Patterns  
+We used them above but did not explain them. A specialized `DHostEventHandlerClass` is now available to save us all from the tedious and error prone try-finally patterns for event add and remove, especially for the ephemeral uses often found in mstest.
+
+[Event Patterns](./IVSoftware.Portable.Disposable/README/event-patterns.md)
+
+___
+
+### Dictionary as Context  
+Every host doubles as a lightweight key–value store that exists only for the duration of its scope. This enables temporary, shared state (like a “current instance” reference) to travel safely across async or nested operations. 
+
+[Dictionary as Context](./IVSoftware.Portable.Disposable/README/dictionary-as-context.md)
+
+___
+
+### Subclassing  
+`DisposableHost` is not sealed. You can extend it to express domain-specific lifetimes — disposable databases, test sandboxes, connection pools, or any shared resource that needs clean teardown without leaks. 
+
+
+[Subclassing](./IVSoftware.Portable.Disposable/README/subclassing.md)
+___
+
+### Batch Collection Updates  
+The same lifetime logic powers `AutoObservableCollection<T>`, letting you batch or suppress notifications while bulk-updating items. This keeps your UI reactive but calm under load. 
+
+[Batch Collection Updates](./IVSoftware.Portable.Disposable/README/batch-collection-updates.md)
+
+___
