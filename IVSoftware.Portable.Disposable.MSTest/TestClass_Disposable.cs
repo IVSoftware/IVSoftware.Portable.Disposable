@@ -138,7 +138,7 @@ namespace IVSoftware.Portable.Disposable.MSTest
         }
 
         [TestMethod]
-        public async Task Test_FullWithPathology()
+        public async Task Test_DemoWithDHost()
         {
             STAMethod dlgt = () => test_FactoryPattern();
             await dlgt.RunInSTAThreadAsync();
@@ -275,12 +275,6 @@ namespace IVSoftware.Portable.Disposable.MSTest
                 }
                 #endregion L o c a l F x
             }
-        }
-
-        [TestMethod]
-        public void Demo_WithDHost()
-        {
-
         }
     }
 }
