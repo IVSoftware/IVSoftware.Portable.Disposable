@@ -51,7 +51,11 @@ public static DisposableHost DHostFactoryDemo
 }
 static DisposableHost? _dhost = null;
 ```
-So now we just want to set up a little routine to count the events that take place for a given asynchronous sequence.
+### The Case of the Vanishing Wait Cursor
+
+Now that the setup is in place, let’s look at a simple real-world problem: a wait cursor controlled by a plain boolean flag. When both an outer and an inner routine manage that flag in their own try–finally blocks, the inner one inevitably finishes first and switches the cursor off even though the outer work is still running. The result feels random — a flickering cursor that vanishes while the task isn’t done.
+
+Think of it as turning a flat on/off switch into a small, intelligent counter. Instead of a single boolean that can only say “busy” or “not busy,” DisposableHost keeps track of how many overlapping operations are active. When the first one starts, the host turns the cursor on; when the last one finishes, it turns it off — no flicker, no race.
 
 ```
 

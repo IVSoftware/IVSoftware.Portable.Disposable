@@ -4,6 +4,7 @@ using IVSoftware.WinOS.MSTest.Extensions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
+using System.Threading.Tasks;
 using static IVSoftware.Portable.Disposable.DHostEventHandlerClass;
 
 namespace IVSoftware.Portable.Disposable.MSTest
@@ -50,55 +51,84 @@ namespace IVSoftware.Portable.Disposable.MSTest
             }
         }
 
+
         [TestMethod]
-        public void Test_FactoryPattern()
+        public async Task Test_RunInSTAThreadAsync()
         {
-            string actual, expected;
+            STAMethod dlgt = () => localTestMethod();
+            await dlgt.RunInSTAThreadAsync();
+
+            async Task localTestMethod()
+            {
+                var controlUT = new System.Windows.Forms.Control();
+                await Task.Delay(TimeSpan.FromSeconds(1));
+            }
+        }
+
+        [TestMethod]
+        public async Task Test_FactoryPattern()
+        {
+           string actual, expected;
             var stopwatch = Stopwatch.StartNew();
+
+            // Use a real WinForms control for this test
+            var controlUT = new System.Windows.Forms.Control(); 
+            // Force a handle so that we can BeginInvoke.
+            // _ = controlUT.Handle;
+
+            //controlUT.CursorChanged += (sender, e) =>
+            //{
+            //};
 
             // For the test result
             var builder = new List<string>();
 
-            // Note! This try finally is exactly the kind of
-            // thing we don't really have to do anymore. But
-            // for clarity of the demo we'll hook and unhook
-            // events manually.
             try
             {
                 Threading.Extensions.Awaited += localOnAwaited;
                 var tasks = new List<Task>();
 
-                // Add but don't wait - until the very end.
-                
-                // First participant: short-lived operation
-                tasks.Add(Task.Run(async () =>
+                async Task localOuterMethod()
                 {
-                    using var token = DHostDemo.GetToken();
-                    // Represents a quick operation
-                    await Task.Delay(TimeSpan.FromMilliseconds(200));
-                }));
+                    try
+                    {
+                        //controlUT.Invoke(()=>controlUT.UseWaitCursor = true);
+                        await Task.Delay(TimeSpan.FromSeconds(0.25));
+                        await localInnerMethod();
+                        await Task.Delay(TimeSpan.FromSeconds(0.25));
+                    }
+                    finally
+                    {
+                       // controlUT.Invoke(() => controlUT.UseWaitCursor = false);
+                    }
+                }
+                async Task localInnerMethod()
+                {
+                    try
+                    {
+                        //controlUT.Invoke(() => controlUT.UseWaitCursor = true);
+                        await Task.Delay(TimeSpan.FromSeconds(0.5));
 
-                Task.WaitAll(tasks.ToArray());
+                    }
+                    finally
+                    {
+                       // controlUT.Invoke(() => controlUT.UseWaitCursor = false);
+                    }
+                }
+
+                // Run the test
+                await localOuterMethod();
+
                 stopwatch.Stop();
 
                 actual = string.Join(Environment.NewLine, builder);
                 actual.ToClipboardExpected();
-                { }
-                expected = @" 
-00:00.0114  WAIT CURSOR BEGINS
-00:00.0144  BeginUsing
-00:00.0146  Name = DHostDemo Count = 1
-00:00.2253  Name = DHostDemo Count = 0
-00:00.2254  FinalDispose
-00:00.2254  WAIT CURSOR ENDS"
-                ;
+                { } // <- L O O K
+expected = @""
+;
             }
             finally
             {
-                // WORKS! But often:
-                // - Forget
-                // - Inadvertent typoe += which doubles down instead of -= which unsubscribes.
-                // We'll revisit this in a moment.
                 Threading.Extensions.Awaited -= localOnAwaited;
             }
 
@@ -123,29 +153,6 @@ namespace IVSoftware.Portable.Disposable.MSTest
             #endregion L o c a l F x
         }
 
-        public static DisposableHost DHostDemo
-        {
-            get
-            {
-                if (_dhost is null)
-                {
-                    _dhost = new DisposableHost(name: nameof(DHostDemo));
-                    _dhost.BeginUsing += (sender, e) =>
-                    {
-                        _dhost.OnAwaited(new(args: e, caller: nameof(DisposableHost.BeginUsing)));
-                    };
-                    _dhost.CountChanged += (sender, e) =>
-                    {
-                        _dhost.OnAwaited(new(args: e, caller: nameof(DisposableHost.CountChanged)));
-                    };
-                    _dhost.FinalDispose += (sender, e) =>
-                    {
-                        _dhost.OnAwaited(new(args: e, caller: nameof(DisposableHost.FinalDispose)));
-                    };
-                }
-                return _dhost;
-            }
-        }
-        static DisposableHost? _dhost = null;
+        public static DisposableHost DHostDemo { get; } = new();
     }
 }
