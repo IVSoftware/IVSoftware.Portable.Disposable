@@ -1,0 +1,47 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<CodeSnippets
+    xmlns="http://schemas.microsoft.com/VisualStudio/2005/CodeSnippet">
+	<CodeSnippet Format="1.0.0">
+		<Header>
+			<Title>[Canonical][TestMethod] Run on STAContextThread</Title>
+			<Author>IVSoftware,LLC</Author>
+			<Shortcut>testmSTA</Shortcut>
+		</Header>
+		<Snippet>
+			<Declarations>
+				<Literal>
+					<ID>name</ID>
+					<Default>Name</Default>
+				</Literal>
+			</Declarations>
+			<Code Language="CSharp">
+				<![CDATA[[TestMethod]
+    public async Task Test_$name$Async()
+    {
+        await STAContextThread.Create(OnRunTest, STAContextOption.AllowVisible);
+        { } // <- D O N E
+
+        async Task OnRunTest(object? sender, STAContext context)
+        {
+            if (context is null)
+            {
+                throw new NullReferenceException("Window creation failed.");
+            }
+            Debug.Assert(
+                !context.MainForm.InvokeRequired,
+                "Expecting UI thread synchronization context.");
+
+            await Task.Delay(TimeSpan.FromSeconds(1));
+            context.MainForm.Text = "Hello!";
+            await Task.Delay(TimeSpan.FromSeconds(1));
+            context.MainForm.Text = "Goodbye!";
+            await Task.Delay(TimeSpan.FromSeconds(1));
+
+            // Critical! Say we're done.
+            context.Dispose();
+        }
+    }]]>
+			</Code>
+		</Snippet>
+	</CodeSnippet>
+</CodeSnippets>

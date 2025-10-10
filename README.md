@@ -1,14 +1,22 @@
-# IVSoftware.Portable.Disposable
+## IVSoftware.Portable.Disposable 2.0
 
-This library addresses a family of problems that ordinary `using` blocks and `try-catch-finally` patterns only partially solve.
+`DisposableHost` addresses a family of problems that ordinary `using` blocks and `try-catch-finally` patterns only partially solve. The version 2 release is a drop-in replacement that adds a fluent extension layer, making access to lifetime events more intuitive.
 
-It is designed for developers who work with contextual lifetimes - moments when code needs to share a temporary state across overlapping scopes, event subscriptions, or asynchronous workflows.
+As dispenser of smart disposable tokens, it provides lifetime management for developers who deal with temporary state. One of its strengths is maintaining non-static, system-wide states that must be shared safely between multiple consumers—because it doesn’t just count, it tracks which senders check out a token and in what order.
+
+Its flexible reference-counting mechanism hosts `DisposableToken` objects as well as an object dictionary for the lifetime of the `IDisposable` scope. It raises `BeginUsing` when count increments to 1, `FinalDispose` when count decrements to 0, and `CountChanged` when any movement occurs.
+
+___
 
 Common examples include:
 
-- Overlapping wait cursors that linger too long or disappear too soon.  
+- Overlapping wait cursors that disappear too soon or hang eternally.  
 - Ephemeral event subscriptions (especially in test code) that quietly remain attached after their scope ends.  
-- Figuratively, the "Three-Body Problem" of UI flows - where multiple entry points all perform work on a shared logical context, creating tangled static references and thread-safety risks.
+- Figuratively, the "Three-Body Problem" of UI flows.
+
+___
+_Here, we're borrowing (without permission) a term from physics that implies unpredictability - the "Three-Body Problem" of UI development arises when three or more components must remain in sync, even as each independently initiates updates. Without a shared lifetime to carry who started it, the system loses its center - updates chase one another in circles, events echo, and state collapses into chaos._
+___
 
 In these cases, what is needed is not just another try-finally, but a coordinated lifetime - a single shared scope that knows when the first participant arrives and the last one leaves.
 
@@ -17,238 +25,144 @@ Each host manages its own short-lived world: reference counted, event aware, and
 
 ___
 
+### Hello World, _Using_ Style
+
+Let's ease into things with a familiar `using` block and make a fluent chain with the `WithOnDispose` extension. What we see is a clean pattern for working with one of the three events of `DisposableHost`.
+
+This might not be the revolution just yet, but notice what stands out: we state right at the beginning how cleanup will occur. Now contrast that to what happens in real projects, where that same cleanup might be buried hundreds of lines down - if it's remembered at all.
+
+```csharp
+using (this.WithOnDispose(
+    onDispose: (sender, e) =>
+    {
+        // This is the cleanup contract when the work at hand is finished.
+        builder.Add(stopwatch.WriteLine("Hello! - Context disposed."));
+    }))
+{
+    // This is the work itself.
+    builder.Add(stopwatch.WriteLine("Beginning block", restart: true));
+    await Task.Delay(TimeSpan.FromSeconds(1));
+}
+```
+The debugging log now shows:
+
+```plaintext
+00:00.0000 Beginning block
+00:01.0118 Hello! - Context disposed
+```
+___
+
+### Real World Use Case
+
+Here's a handy snippet you can copy straight to your MSTest code. Think about those times when you want to subscribe to an event, but don't want to leave it hanging past a limited scope you're testing. No more hanging tests for you!
+
+
+```
+// Housekeeping
+Stopwatch stopwatch = new();
+string actual, expected;
+var btn = new Button();
+int clickCount = 0;
+var builder = new List<string>();
+
+// Up-front contract - with no fine print.
+using (this.WithOnDispose(
+    onInit: ((sender, e) =>
+    {
+        // Subscribe to `btn.Click`. 
+        builder.Add(stopwatch.WriteLine("Beginning block", restart: true));
+        btn.Click += localOnClick;
+    }),
+    onDispose: ((sender, e) =>
+    {
+        // When the block ends, Unsubscribe.
+        btn.Click -= localOnClick;
+        builder.Add(stopwatch.WriteLine("Context disposed"));
+    })))
+{
+    // Simulate multiple clicks within the active lifetime.
+    btn.PerformClick();
+    for (int i = 2; i <= 5; i++)
+    {
+        await Task.Delay(TimeSpan.FromSeconds(0.25));
+        btn.PerformClick();
+    }
+    Assert.AreEqual(5, clickCount, "Expecting 5 clicks while subscribed.");
+}
+
+// Now that we have left the block, any additional 
+// clicks should not increment count.
+btn.PerformClick();
+// Let's make certain.
+Assert.AreEqual(5, clickCount, "Expecting count is unfazed - the event has been unsubscribed.");
+
+builder.Add(stopwatch.WriteLine(
+    $"After the additional out-of-scope click the count remains at {clickCount}."));
+
+void localOnClick(object? sender, EventArgs e)
+{
+    builder.Add(stopwatch.WriteLine($"Count = {++clickCount}"));
+}
+expected = string.Join(Environment.NewLine, builder);
+{ } // <- L O O K
+```
+The debugging log now shows.
+
+```
+00:00.0000 Beginning block
+00:00.0068 Count = 1
+00:00.2776 Count = 2
+00:00.5382 Count = 3
+00:00.7991 Count = 4
+00:01.0661 Count = 5
+00:01.0696 Context disposed
+00:01.0708 After the additional out-of-scope click the count remains at 5.
+```
+
+___
+
+### Browse Working Examples
+
+This might be a good time to mention that the [Project Repo](https://github.com/IVSoftware/IVSoftware.Portable.Disposable) has a suite of MSTests including some friendly `[ExampleMethod]` samples but also the real nitty-gritty `[TestMethod]` content where `DisposableHost` is acually tested.
+
+For example, you may have read the `Button` example above and thought, "I hope they're running that in an STA thread." We are. The sample code is where you'll find those details.
+___
+
+## What would you like to explore next?
+
+There’s a lot more going on beneath the simple token pattern you saw above. The following continuations unpack the deeper mechanics and use-cases that add more value than just a smarter `using` block.
+
+Each topic has a focused README with runnable examples you can explore at your own pace.
+___
+
 ### The Case of the Vanishing Wait Cursor
 
 Let us begin with a familiar mystery: a wait cursor that blinks off too soon.
 
-When both an outer and an inner routine manage the same cursor flag in their own try-finally blocks, the inner one inevitably finishes first and resets the cursor, even though the outer work is still running.  
-The result feels random - a flickering cursor that disappears while the task is still in progress.
+When both an outer and an inner routine manage the same cursor flag in their own try-finally blocks, the inner one inevitably finishes first and resets the cursor, even though the outer work is still running. The result feels random - a flickering cursor that disappears while the task is still in progress.
 
-```
-async Task Outer()
-{
-    try
-    {
-        Cursor = Cursors.WaitCursor;
-        await Inner();
-        await Task.Delay(1000); // still working...
-    }
-    finally
-    {
-        Cursor = Cursors.Default;
-    }
-}
+This gives a first peak at `using` contexts at a static or shared scope.
 
-async Task Inner()
-{
-    try
-    {
-        Cursor = Cursors.WaitCursor;
-        await Task.Delay(250);
-    }
-    finally
-    {
-        Cursor = Cursors.Default; // cursor disappears here
-    }
-}
-```
+[Common Activity Indicator](./IVSoftware.Portable.Disposable/README/common-activity-indicator.md)
+___
 
-You can think of this as trying to project a flat boolean into a world that needs depth.  
-A simple "busy or not busy" flag cannot handle overlap. What is really needed is a small, intelligent counter that knows how many concurrent operations are still active.
+### Dictionary as Context  
+Every host doubles as a lightweight key–value store that exists only for the duration of its scope. This enables temporary, shared state (like a “current instance” reference) to travel safely across async or nested operations. 
+
+[Dictionary as Context](./IVSoftware.Portable.Disposable/README/dictionary-as-context.md)
 
 ___
 
-### Enter `DisposableHost`
+### Subclassing  
+`DisposableHost` is not sealed. You can extend it to express domain-specific lifetimes — disposable databases, test sandboxes, connection pools, or any shared resource that needs clean teardown without leaks. 
 
-`DisposableHost` provides that counter automatically.  
-It tracks overlapping scopes using disposable tokens. When the first token enters, the host fires `BeginUsing`. As more tokens overlap, it increments its count. When the final token exits, it fires `FinalDispose`.
 
-In practical terms, this means the cursor (or any shared resource) remains active until every participant has completed its work - no flicker, no race, and no guesswork.
-
+[Subclassing](./IVSoftware.Portable.Disposable/README/subclassing.md)
 ___
 
-### The Singleton Factory Pattern
+### Batch Collection Updates  
+The same lifetime logic powers `AutoObservableCollection<T>`, letting you batch or suppress notifications while bulk-updating items. This keeps your UI reactive but calm under load. 
 
-While `DisposableHost` does not have to be a singleton, a factory-style instance makes it easy to centralize events and keep code clean.
-
-The following canonical example is representative of internal usage. For demonstration, it wires `BeginUsing`, `CountChanged`, and `FinalDispose` to a notifier from `IVSoftware.Portable.Threading`, allowing you to observe the host's lifecycle in real time.
-
-```
-public static DisposableHost DHostFactoryDemo
-{
-    get
-    {
-        if (_dhost is null)
-        {
-            _dhost = new DisposableHost();
-            _dhost.BeginUsing += (sender, e) =>
-                _dhost.OnAwaited(caller: nameof(DisposableHost.BeginUsing));
-            _dhost.CountChanged += (sender, e) =>
-                _dhost.OnAwaited(caller: nameof(DisposableHost.CountChanged));
-            _dhost.FinalDispose += (sender, e) =>
-                _dhost.OnAwaited(caller: nameof(DisposableHost.FinalDispose));
-        }
-        return _dhost;
-    }
-}
-static DisposableHost? _dhost = null;
-```
-
-With that host in place, any overlapping operation can simply do:
-
-```
-using (DHostFactoryDemo.GetToken())
-{
-    // Perform work here.
-    // The first token turns the cursor on; the last one turns it off.
-}
-```
-
-No special locking, no extra flags - just deterministic cleanup based on participation in the shared lifetime.
+[Batch Collection Updates](./IVSoftware.Portable.Disposable/README/batch-collection-updates.md)
 
 ___
-
-### Demonstration: `DisposableHost` in Action
-
-This MSTest sample uses `IVSoftware.WinOS.MSTest.Extensions` for inline test-limit generation.  
-When the debugger pauses at `{ }`, the clipboard automatically contains escaped `expected` output ready for pasting.
-
-```
-[TestMethod]
-public async Task Demo_DisposableHostBehavior()
-{
-    STAMethod dlgt = () => RunDemoAsync();
-    await dlgt.RunInSTAThreadAsync();
-
-    async Task RunDemoAsync()
-    {
-        string actual, expected;
-        var stopwatch = Stopwatch.StartNew();
-        List<string> builder = new(), wcBuilder = new();
-
-        var DHostDemo = new DisposableHost(nameof(DHostDemo));
-
-        using var dsub1 =
-            DHostEventHandler.GetToken<BeginUsingEventHandler>(
-                _ => DHostDemo.BeginUsing += _,
-                _ => DHostDemo.BeginUsing -= _,
-                localOnBeginUsing);
-        using var dsub2 =
-            DHostEventHandler.GetToken<CountChangedEventHandler>(
-                _ => DHostDemo.CountChanged += _,
-                _ => DHostDemo.CountChanged -= _,
-                localOnCountChanged);
-        using var dsub3 =
-            DHostEventHandler.GetToken<FinalDisposeEventHandler>(
-                _ => DHostDemo.FinalDispose += _,
-                _ => DHostDemo.FinalDispose -= _,
-                localOnFinalDispose);
-
-        var controlUT = new System.Windows.Forms.Control();
-        _ = controlUT.Handle; // Force handle creation.
-
-        controlUT.CursorChanged += (sender, e) =>
-        {
-            string state = controlUT.Cursor == Cursors.WaitCursor
-                ? "WaitCursor"
-                : "Default";
-            wcBuilder.Add($"{stopwatch.Elapsed:mm\\:ss\\.ffff}  CursorChanged -> {state}");
-        };
-
-        async Task OuterWork()
-        {
-            try
-            {
-                using var waitCursor = DHostDemo.GetToken();
-                controlUT.Invoke(() => controlUT.Cursor = Cursors.WaitCursor);
-                await Task.Delay(TimeSpan.FromSeconds(0.25));
-                await InnerWork();
-                await Task.Delay(TimeSpan.FromSeconds(1.0));
-            }
-            finally
-            {
-                controlUT.Invoke(() => controlUT.Cursor = Cursors.Default);
-                wcBuilder.Add($"{stopwatch.Elapsed:mm\\:ss\\.ffff}  DONE");
-            }
-        }
-
-        async Task InnerWork()
-        {
-            try
-            {
-                using var waitCursor = DHostDemo.GetToken();
-                controlUT.Invoke(() => controlUT.Cursor = Cursors.WaitCursor);
-                await Task.Delay(TimeSpan.FromSeconds(0.5));
-            }
-            finally
-            {
-                controlUT.Invoke(() => controlUT.Cursor = Cursors.Default);
-            }
-        }
-
-        await OuterWork();
-        stopwatch.Stop();
-
-        actual = string.Join(Environment.NewLine, builder);
-        actual.ToClipboardExpected();
-        { }
-        expected = @" 
-00:00.0096  WAIT CURSOR BEGINS
-00:00.0131  Name = DHostDemo Count = 1
-00:00.2822  Name = DHostDemo Count = 2
-00:00.7896  Name = DHostDemo Count = 1
-00:02.0421  Name = DHostDemo Count = 0
-00:02.0425  WAIT CURSOR ENDS";
-
-        actual = string.Join(Environment.NewLine, wcBuilder);
-        actual.ToClipboardExpected();
-        { }
-        expected = @" 
-00:00.0141  CursorChanged -> WaitCursor
-00:00.7899  CursorChanged -> Default
-00:02.0426  DONE";
-
-        #region L o c a l F x
-
-        void localOnBeginUsing(object? sender, BeginUsingEventArgs e)
-        {
-            builder.Add($"{stopwatch.Elapsed:mm\\:ss\\.ffff}  WAIT CURSOR BEGINS");
-        }
-
-        void localOnCountChanged(object? sender, CountChangedEventArgs e)
-        {
-            builder.Add($"{stopwatch.Elapsed:mm\\:ss\\.ffff}  {e}");
-        }
-
-        void localOnFinalDispose(object? sender, FinalDisposeEventArgs e)
-        {
-            builder.Add($"{stopwatch.Elapsed:mm\\:ss\\.ffff}  WAIT CURSOR ENDS");
-        }
-
-        #endregion
-    }
-}
-```
-
-Typical test output:
-
-```
-00:00.0096  WAIT CURSOR BEGINS
-00:00.0131  Name = DHostDemo Count = 1
-00:00.2822  Name = DHostDemo Count = 2
-00:00.7896  Name = DHostDemo Count = 1
-00:02.0421  Name = DHostDemo Count = 0
-00:02.0425  WAIT CURSOR ENDS
-
-00:00.0141  CursorChanged -> WaitCursor
-00:00.7899  CursorChanged -> Default
-00:02.0426  DONE
-```
-
-In the output, the cursor's visible behavior aligns perfectly with the host's lifetime events:
-the wait cursor stays active until every overlapping scope completes - no flicker, no race, and no premature reset.
-
-___
-
-This is the essence of IVSoftware.Portable.Disposable:  
-make temporary shared contexts behave predictably, no matter how many hands touch them.

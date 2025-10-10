@@ -3,8 +3,16 @@
 	<PropertyGroup>
 		<Title>IVSoftware.Portable.Disposable</Title>
 		<PackageId>IVSoftware.Portable.Disposable</PackageId>
-		<Description>Lightweight, flexible reference counting and context management for ephemeral disposable scopes. Provides event-driven notifications for BeginUsing, CountChanged, and FinalDispose with easy subclass extensibility.</Description>
-		<PackageTags>idisposable;reference-counting;portable;cross-platform;lifetime-management;events;netstandard</PackageTags>
+		<Description>
+			Lightweight, fluent lifetime management for temporary scopes.
+			DisposableHost provides reference-counted IDisposable tokens with event-driven
+			BeginUsing, CountChanged, and FinalDispose notifications. Includes fluent
+			extensions such as WithOnDispose for declarative cleanup.
+		</Description>
+		<PackageTags>
+			idisposable;disposablehost;fluent;withondispose;reference-counting;
+			lifetime-management;context;events;cross-platform;netstandard;portable
+		</PackageTags>
 		<RepositoryUrl>https://github.com/IVSoftware/IVSoftware.Portable.Disposable.git</RepositoryUrl>
 		<PackageProjectUrl>https://github.com/IVSoftware/IVSoftware.Portable.Disposable.git</PackageProjectUrl>
 		<RootNamespace>IVSoftware.Portable.Disposable</RootNamespace>
@@ -20,17 +28,35 @@
 		<PackageRequireLicenseAcceptance>True</PackageRequireLicenseAcceptance>
 
 		<PackageReleaseNotes>
-			Stable 1.2.x line for portable reference counting.
-			- Provides deterministic cleanup through IDisposable tokens.
-			- New subclass pattern DHostEventHandlerClass simplifies event subscription management.
-			- Thread-safe reference domain via internal critical section.
-			- Backwards-compatible with prior 1.1.x packages; no breaking API changes.
+			Version 2.0.0-beta — major modernization of the DisposableHost lifecycle model.
+
+			* Introduces fluent extension methods (WithOnDispose, WithOnInit, WithOnCountChanged)
+			for inline, declarative lifetime management without subclassing.
+
+			* Rewritten concurrency model where all host events (BeginUsing, CountChanged,
+			FinalDispose) now fire outside internal locks.
+
+			* Added per-token Disposed event for fine-grained lifetime observation.
+
+			* Added CountChangedAction enum and richer CountChangedEventArgs context.
+
+			* Host dictionary snapshots are now exposed as ReadOnlyDictionary clones
+			during FinalDispose and token disposal for safe inspection.
+
+			* ToString() and diagnostic output are now thread-safe.
+
+			* Backward compatibility retained: existing handlers for BeginUsing,
+			CountChanged, and FinalDispose remain valid.
+
+			This release prepares the package for cross-framework beta testing as
+			IVSoftware.Portable.Disposable 2.0.0.
 		</PackageReleaseNotes>
+
 
 		<AssemblyOriginatorKeyFile>D:\PFX\231201.ivs.pfx</AssemblyOriginatorKeyFile>
 		<DebugType>embedded</DebugType>
-		<BaseVersion>1.2.01</BaseVersion>
-		<VersionPrefix>$(BaseVersion)-alpha</VersionPrefix>
+		<BaseVersion>2.0.0</BaseVersion>
+		<VersionPrefix>$(BaseVersion)-beta</VersionPrefix>
 	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(Configuration)' == 'Release'">

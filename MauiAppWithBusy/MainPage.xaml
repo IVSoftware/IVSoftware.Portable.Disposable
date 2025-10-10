@@ -1,0 +1,41 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local ="clr-namespace:MauiAppWithBusy"
+             x:Class="MauiAppWithBusy.MainPage">
+
+    <ContentPage.BindingContext>
+        <local:MainPageBindingContext/>
+    </ContentPage.BindingContext>
+    <Grid>
+        <ScrollView>
+            <VerticalStackLayout
+                Padding="30,0"
+                Spacing="25">
+                <Image
+                    Source="dotnet_bot.png"
+                    HeightRequest="185"
+                    Aspect="AspectFit"
+                    SemanticProperties.Description="dot net bot in a race car number eight" />
+
+                <Button
+                    x:Name="CounterBtn"
+                    Text="Click me" 
+                    SemanticProperties.Hint="Counts the number of times you click"
+                    Clicked="OnCounterClicked"
+                    HorizontalOptions="Fill" />
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!--The local spinner responds to the global count and makes
+            the busy hand-off transparent across page changes.-->
+        <ActivityIndicator
+            IsRunning="{Binding IsBusy}"
+            IsVisible="True"
+            VerticalOptions="Center"
+            HorizontalOptions="Center"
+            Scale="2.0"
+            Color="Fuchsia" />
+    </Grid>
+
+</ContentPage>

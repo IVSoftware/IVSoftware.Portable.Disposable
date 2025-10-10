@@ -71,7 +71,6 @@ namespace global_wait_cursor
             progressBar.Value = 0;
             UseWaitCursor = false;
             Close();
-            ShowDialog(Owner);
         }
     }
 }
