@@ -167,5 +167,5 @@ Now suppose in your Maui app, you don't want the spinner to stop just because yo
 
 
 
-[Common Static Activity Indicator](https://github.com/IVSoftware/IVSoftware.Portable.Disposable/blob/master/README/common-static-activity-indicator.md)
+[Common Static Activity Indicator](https://github.com/IVSoftware/IVSoftware.Portable.Disposable/blob/master/IVSoftware.Portable.Disposable/README/common-static-activity-indicator.md)
 ___

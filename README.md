@@ -143,13 +143,13 @@ When both an outer and an inner routine manage the same cursor flag in their own
 
 This gives a first peak at `using` contexts at a static or shared scope.
 
-[Common Activity Indicator](https://github.com/IVSoftware/IVSoftware.Portable.Disposable/blob/master/README/common-activity-indicator.md)
+[Common Activity Indicator](https://github.com/IVSoftware/IVSoftware.Portable.Disposable/blob/master/IVSoftware.Portable.Disposable/README/common-activity-indicator.md)
 ___
 
 ### Dictionary as Context  
 Every host doubles as a lightweight key–value store that exists only for the duration of its scope. This enables temporary, shared state (like a “current instance” reference) to travel safely across async or nested operations. 
 
-[Dictionary as Context](https://github.com/IVSoftware/IVSoftware.Portable.Disposable/blob/master/README/dictionary-as-context.md)
+[Dictionary as Context](https://github.com/IVSoftware/IVSoftware.Portable.Disposable/blob/master/IVSoftware.Portable.Disposable/README/dictionary-as-context.md)
 
 ___
 
@@ -157,12 +157,12 @@ ___
 `DisposableHost` is not sealed. You can extend it to express domain-specific lifetimes — disposable databases, test sandboxes, connection pools, or any shared resource that needs clean teardown without leaks. 
 
 
-[Subclassing](https://github.com/IVSoftware/IVSoftware.Portable.Disposable/blob/master/README/subclassing.md)
+[Subclassing](https://github.com/IVSoftware/IVSoftware.Portable.Disposable/blob/master/IVSoftware.Portable.Disposable/README/subclassing.md)
 ___
 
 ### Batch Collection Updates  
 The same lifetime logic powers `AutoObservableCollection<T>`, letting you batch or suppress notifications while bulk-updating items. This keeps your UI reactive but calm under load. 
 
-[Batch Collection Updates](https://github.com/IVSoftware/IVSoftware.Portable.Disposable/blob/master/README/batch-collection-updates.md)
+[Batch Collection Updates](https://github.com/IVSoftware/IVSoftware.Portable.Disposable/blob/master/IVSoftware.Portable.Disposable/README/batch-collection-updates.md)
 
 ___
