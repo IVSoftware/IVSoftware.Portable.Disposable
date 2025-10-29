@@ -18,7 +18,7 @@ namespace IVSoftware.Portable.Disposable.MSTest.IFD;
 public class TestClass_TDD
 {
     [TestMethod]
-    public async Task Test_InternalSubtestPackOf10()
+    public async Task Test_InternalSubtestPack()
     {
         string actual, expected;
         List<string> builder = new();
@@ -29,14 +29,6 @@ public class TestClass_TDD
         await subtestValuePropositionEvents();
         await subtestPopWithReadOnlyCollections();
         subtestOverrides();
-
-        return;
-        await subtestName5();
-        await subtestName6();
-        await subtestName7();
-        await subtestName8();
-        await subtestName9();
-        await subtestName10();
 
         #region S U B T E S T S
         async Task subtestReturnReadOnlyFinalDict()
@@ -212,31 +204,6 @@ FinalDisposeEventArgs
 Busy=False
 4 events UNSUBSCRIBED"
             ;
-        }
-
-        async Task subtestName5()
-        {
-            await Task.Delay(TimeSpan.FromSeconds(1));
-        }
-        async Task subtestName6()
-        {
-            await Task.Delay(TimeSpan.FromSeconds(1));
-        }
-        async Task subtestName7()
-        {
-            await Task.Delay(TimeSpan.FromSeconds(1));
-        }
-        async Task subtestName8()
-        {
-            await Task.Delay(TimeSpan.FromSeconds(1));
-        }
-        async Task subtestName9()
-        {
-            await Task.Delay(TimeSpan.FromSeconds(1));
-        }
-        async Task subtestName10()
-        {
-            await Task.Delay(TimeSpan.FromSeconds(1));
         }
         #endregion S U B T E S T S
     }
