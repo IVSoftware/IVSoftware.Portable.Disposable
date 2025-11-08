@@ -2,7 +2,7 @@
 
 `DisposableHost` addresses a family of problems that ordinary `using` blocks and `try-catch-finally` patterns only partially solve. The version 2 release is a drop-in replacement that adds a fluent extension layer, making access to lifetime events more intuitive.
 
-As dispenser of smart disposable tokens, it provides lifetime management for developers who deal with temporary state. One of its strengths is maintaining non-static, system-wide states that must be shared safely between multiple consumers—because it doesn’t just count, it tracks which senders check out a token and in what order.
+As dispenser of smart disposable tokens, it provides lifetime management for developers who deal with temporary state. One of its strengths is maintaining non-static, system-wide states that must be shared safely between multiple consumers-because it doesn't just count, it tracks which senders check out a token and in what order.
 
 Its flexible reference-counting mechanism hosts `DisposableToken` objects as well as an object dictionary for the lifetime of the `IDisposable` scope. It raises `BeginUsing` when count increments to 1, `FinalDispose` when count decrements to 0, and `CountChanged` when any movement occurs.
 
@@ -130,7 +130,7 @@ ___
 
 ## What would you like to explore next?
 
-There’s a lot more going on beneath the simple token pattern you saw above. The following continuations unpack the deeper mechanics and use-cases that add more value than just a smarter `using` block.
+There's a lot more going on beneath the simple token pattern you saw above. The following continuations unpack the deeper mechanics and use-cases that add more value than just a smarter `using` block.
 
 Each topic has a focused README with runnable examples you can explore at your own pace.
 ___
@@ -147,14 +147,14 @@ This gives a first peak at `using` contexts at a static or shared scope.
 ___
 
 ### Dictionary as Context  
-Every host doubles as a lightweight key–value store that exists only for the duration of its scope. This enables temporary, shared state (like a “current instance” reference) to travel safely across async or nested operations. 
+Every host doubles as a lightweight key-value store that exists only for the duration of its scope. This enables temporary, shared state (like a "current instance" reference) to travel safely across async or nested operations. 
 
 [Dictionary as Context](https://github.com/IVSoftware/IVSoftware.Portable.Disposable/blob/master/IVSoftware.Portable.Disposable/README/dictionary-as-context.md)
 
 ___
 
 ### Subclassing  
-`DisposableHost` is not sealed. You can extend it to express domain-specific lifetimes — disposable databases, test sandboxes, connection pools, or any shared resource that needs clean teardown without leaks. 
+`DisposableHost` is not sealed. You can extend it to express domain-specific lifetimes - disposable databases, test sandboxes, connection pools, or any shared resource that needs clean teardown without leaks. 
 
 
 [Subclassing](https://github.com/IVSoftware/IVSoftware.Portable.Disposable/blob/master/IVSoftware.Portable.Disposable/README/subclassing.md)

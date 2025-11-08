@@ -10,15 +10,15 @@ namespace IVSoftware.Portable.Disposable
     /// disposable lifetimes through the DisposableHost pattern.
     /// </summary>
     /// <remarks>
-    /// Each overload wires a predictable sequence of events that mirror the host’s
-    /// internal reference–count transitions:
+    /// Each overload wires a predictable sequence of events that mirror the host's
+    /// internal reference-count transitions:
     /// 
     ///   1.  When the first token is acquired, the host raises BeginUsing.
     ///   2.  Each token increment or decrement raises CountChanged.
     ///   3.  When the final token is released, the host raises FinalDispose.
     /// 
     /// The extensions guarantee that any user-supplied onDispose handler executes
-    /// before the framework’s own cleanup. Raising the `Awaited` event is debug hook.
+    /// before the framework's own cleanup. Raising the `Awaited` event is debug hook.
     /// This sequencing ensures that application logic always runs against a
     /// still-intact context, while the host and its event subscriptions self-remove 
     /// deterministically afterward.

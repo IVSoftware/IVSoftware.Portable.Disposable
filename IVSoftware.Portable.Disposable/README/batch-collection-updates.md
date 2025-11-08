@@ -4,8 +4,8 @@
 > This section first appeared in the 1.x documentation and remains valid in 2.0.  
 > The core behavior is unchanged: `AutoObservableCollection<T>` still uses a
 > `DisposableHost` under the hood to manage batched `CollectionChanged` events.  
-> In 2.0, that internal host now follows the new event model — fully thread-safe,
-> with all events raised outside internal locks — and the same lifetime logic
+> In 2.0, that internal host now follows the new event model - fully thread-safe,
+> with all events raised outside internal locks - and the same lifetime logic
 > that powers `WithOnDispose` also drives the batch refresh token.
 
 The same lifetime logic powers `AutoObservableCollection<T>`, letting you batch or suppress notifications while bulk-updating items. This keeps your UI reactive but calm under load.

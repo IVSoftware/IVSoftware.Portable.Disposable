@@ -50,7 +50,7 @@ public class TestClass_WithOnDisposeCleanupMethods
                         builder.Add($"{e}");
                     }))
                 {
-                    // No explicit asserts here — ephemeral host has no external count.
+                    // No explicit asserts here - ephemeral host has no external count.
                 }
 
                 actual = string.Join(Environment.NewLine, builder);
@@ -83,7 +83,7 @@ Awaited"
                         builder.Add($"{e}");
                     }))
                 {
-                    // No external assertions — ephemeral host exists only inside the block.
+                    // No external assertions - ephemeral host exists only inside the block.
                 }
 
                 actual = string.Join(Environment.NewLine, builder);
@@ -123,7 +123,7 @@ Awaited"
                         builder.Add($"{e}");
                     }))
                 {
-                    // No external assertions — the ephemeral host handles its own lifetime.
+                    // No external assertions - the ephemeral host handles its own lifetime.
                 }
 
                 actual = string.Join(Environment.NewLine, builder);
