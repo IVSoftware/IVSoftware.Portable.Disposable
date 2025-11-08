@@ -132,11 +132,11 @@ namespace IVSoftware.Portable.Disposable.MSTest.WinForms
     /// <summary>
     /// Flags that modify how the STAContextThread host behaves.
     /// 
-    /// The default value (implicit 0) represents None — meaning
+    /// The default value (implicit 0) represents None - meaning
     /// the Form is created hidden and runs headless for automated tests.
     /// 
     /// When AllowVisible is set, the message loop permits normal
-    /// show–hide–close behavior, allowing the Form to appear
+    /// show-hide-close behavior, allowing the Form to appear
     /// during interactive or visual debugging sessions.
     /// </summary>
     public enum STAContextOption
@@ -151,7 +151,7 @@ namespace IVSoftware.Portable.Disposable.MSTest.WinForms
     /// Represents the runtime context passed to delegates executed
     /// within an STAContextThread. Provides access to the live
     /// WinForms Form and any configuration options that shaped
-    /// the thread’s behavior.
+    /// the thread's behavior.
     ///
     /// Why it matters:
     /// Gives test delegates a stable handle to the running Form,

@@ -9,4 +9,8 @@ namespace IVSoftware.Portable.Disposable
         Push,
         Pop,
     }
+    /// <summary>
+    /// Name handle for dhost ad hoc
+    /// </summary>
+    internal enum DHostEphemeral { }
 }

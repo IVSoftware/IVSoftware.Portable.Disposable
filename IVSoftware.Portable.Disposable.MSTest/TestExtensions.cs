@@ -47,7 +47,7 @@ namespace IVSoftware.Portable.Disposable.MSTest.WinForms
         ///
         /// Why it matters:
         /// Some systems or drivers only refresh the WaitCursor state
-        /// when the pointer moves. This optional move–refresh–move
+        /// when the pointer moves. This optional move-refresh-move
         /// cycle forces a repaint without disturbing focus.
         /// </summary>
         public static void NudgeCursor(this Form form, int deltaX = 1, int deltaY = 1, bool revert = false)
