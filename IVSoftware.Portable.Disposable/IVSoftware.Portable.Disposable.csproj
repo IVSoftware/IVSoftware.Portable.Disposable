@@ -28,7 +28,7 @@
 		<PackageRequireLicenseAcceptance>True</PackageRequireLicenseAcceptance>
 
 		<PackageReleaseNotes>
-			Version 2.0.0-beta - Major modernization of the DisposableHost lifecycle model.
+			Version 2.0.0 - Modernizes the DisposableHost lifecycle model.
 
 			* Introduces fluent extension methods (WithOnDispose, WithOnInit, WithOnCountChanged)
 			for inline, declarative lifetime management without subclassing.
@@ -54,11 +54,10 @@
 			Version 2.0.0-rc - Irons out some nits in the WithOnDispose lifecycle.			
 		</PackageReleaseNotes>
 
-
 		<AssemblyOriginatorKeyFile>D:\PFX\231201.ivs.pfx</AssemblyOriginatorKeyFile>
 		<DebugType>embedded</DebugType>
 		<BaseVersion>2.0.0</BaseVersion>
-		<VersionPrefix>$(BaseVersion)-rc</VersionPrefix>
+		<VersionPrefix>$(BaseVersion)</VersionPrefix>
 	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(Configuration)' == 'Release'">
@@ -79,7 +78,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <PackageReference Include="IVSoftware.Portable.Threading" Version="1.3.1" />
+	  <PackageReference Include="IVSoftware.Portable.Threading" Version="2.0.0-*" />
 	</ItemGroup>
 
 </Project>

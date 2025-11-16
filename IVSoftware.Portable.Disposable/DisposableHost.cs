@@ -319,33 +319,12 @@ namespace IVSoftware.Portable.Disposable
         }
 
         public event CountChangedEventHandler CountChanged;
-#if DEBUG
-        uint _disposeSubscriptionCount = 0;
-        protected virtual void OnFinalDispose(FinalDisposeEventArgs e)
-        {
-            _finalDispose?.Invoke(this, e);
-        }
-        public event FinalDisposeEventHandler FinalDispose
-        {
-            add
-            {
-                _disposeSubscriptionCount++;
-                _finalDispose += value;
-            }
-            remove
-            {
-                _finalDispose -= value;
-                _disposeSubscriptionCount--;
-            }
-        }
-        event FinalDisposeEventHandler _finalDispose;
-#else
         protected virtual void OnFinalDispose(FinalDisposeEventArgs e)
         {
             FinalDispose?.Invoke(this, e);
         }
         public event FinalDisposeEventHandler FinalDispose;
-#endif
+
         public override string ToString()
         {
             List<string> keys;

@@ -1,9 +1,149 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <CodeSnippets
     xmlns="http://schemas.microsoft.com/VisualStudio/2005/CodeSnippet">
+
+	<!--BEGIN IVSoftware.Portable.Disposable Canonical-->
 	<CodeSnippet Format="1.0.0">
 		<Header>
-			<Title>[Canonical] DHost Event Handler Template Non-Generic</Title>
+			<Title>[Canonical] With On Dispose (Init, Dispose)</Title>
+			<Author>IVSoftware,LLC</Author>
+			<Shortcut>wodid</Shortcut>
+		</Header>
+		<Snippet>
+			<Declarations>
+				<Literal>
+					<ID>name</ID>
+					<Default>this</Default>
+				</Literal>
+			</Declarations>
+			<Code Language="CSharp">
+				<![CDATA[
+using ($name$.WithOnDispose(
+    onInit: (sender, e) =>
+    {
+		$end$
+	},
+    onDispose: (sender, e) =>
+    {
+	}))
+{
+    // Scope
+}]]>
+			</Code>
+		</Snippet>
+	</CodeSnippet>
+
+	<CodeSnippet Format="1.0.0">
+		<Header>
+			<Title>[Canonical] With On Dispose (Init, Dispose) Declarative</Title>
+			<Author>IVSoftware,LLC</Author>
+			<Shortcut>wodidd</Shortcut>
+		</Header>
+		<Snippet>
+			<Declarations>
+				<Literal>
+					<ID>name</ID>
+					<Default>this</Default>
+				</Literal>
+			</Declarations>
+			<Code Language="CSharp">
+				<![CDATA[
+				using var local = $name$.WithOnDispose(
+                    onInit: (sender, e) =>
+                    {
+					    $end$
+					},
+                    onDispose: (sender, e) =>
+                    {
+					});]]>
+			</Code>
+		</Snippet>
+	</CodeSnippet>
+
+	<CodeSnippet Format="1.0.0">
+		<Header>
+			<Title>[Canonical] With On Dispose Event {Init, Dispose}</Title>
+			<Author>IVSoftware,LLC</Author>
+			<Shortcut>wodeid</Shortcut>
+		</Header>
+		<Snippet>
+			<Declarations>
+				<Literal>
+					<ID>name</ID>
+					<Default>this</Default>
+				</Literal>
+				<Literal>
+					<ID>event</ID>
+					<Default>Event</Default>
+				</Literal>
+			</Declarations>
+			<Code Language="CSharp">
+				<![CDATA[
+#region L o c a l F x
+void localOn$event$(object? sender, $event$EventArgs e)
+{
+} 
+#endregion L o c a l F x
+using ($name$.WithOnDispose(
+    onInit: (sender, e) =>
+    {
+		$name$.$event$ += localOn$event$;
+	},
+    onDispose: (sender, e) =>
+    {
+		$name$.$event$ -= localOn$event$;
+	}))
+{
+// Scope
+}]]>
+			</Code>
+		</Snippet>
+	</CodeSnippet>
+
+	<CodeSnippet Format="1.0.0">
+		<Header>
+			<Title>[Canonical] With On Dispose Event {Init, Dispose} Declarative</Title>
+			<Author>IVSoftware,LLC</Author>
+			<Shortcut>wodeidd</Shortcut>
+		</Header>
+		<Snippet>
+			<Declarations>
+				<Literal>
+					<ID>name</ID>
+					<Default>this</Default>
+				</Literal>
+				<Literal>
+					<ID>event</ID>
+					<Default>Event</Default>
+				</Literal>
+			</Declarations>
+			<Code Language="CSharp">
+				<![CDATA[
+#region L o c a l F x				
+using var local = $name$.WithOnDispose(
+    onInit: (sender, e) =>
+    {
+		$name$.$event$ += localOn$event$;
+	},
+    onDispose: (sender, e) =>
+    {
+		$name$.$event$ -= localOn$event$;
+	});
+void localOn$event$(object? sender, $event$EventArgs e)
+{
+}
+#endregion L o c a l F x]]>
+			</Code>
+		</Snippet>
+	</CodeSnippet>
+	<!--END IVSoftware.Portable.Disposable Canonical-->
+	
+	
+	
+	
+	<CodeSnippet Format="1.0.0">
+		<Header>
+			<Title>[Legacy] DHost Event Handler Template Non-Generic</Title>
 			<Author>IVSoftware,LLC</Author>
 			<Shortcut>dhoste</Shortcut>
 		</Header>
